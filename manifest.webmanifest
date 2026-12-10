@@ -1,0 +1,10 @@
+{
+  "name": "Криптография әлемі",
+  "short_name": "КриптоЛаб",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060e1a",
+  "theme_color": "#060e1a",
+  "lang": "kk",
+  "icons": []
+}

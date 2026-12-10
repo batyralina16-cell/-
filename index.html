@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КРИПТОГРАФИЯ ӘЛЕМІ — Шифрлар мен құпия жазу негіздері</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#060e1a">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="container">
+      <nav class="main-nav" aria-label="Бөлімдер навигациясы">
+        <a href="#intro">Негіздер</a>
+        <a href="#caesar">Цезарь</a>
+        <a href="#atbash">Атбаш</a>
+        <a href="#vigenere">Виженер</a>
+        <a href="#transposition">Шифрлаулар</a>
+        <a href="#crypto-analysis">Анализ</a>
+        <a href="#missions">Миссиялар</a>
+        <a href="#modern">Заманауи</a>
+        <a href="#compare">Салыстыру</a>
+        <a href="#practice">Тест</a>
+        <button id="theme-toggle" type="button" class="nav-theme" aria-label="Тақырыпты өзгерту">☀</button>
+      </nav>
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="tag"><span class="status-dot"></span> ИНТЕРАКТИВТІ КРИПТОГРАФИЯ ЛАБОРАТОРИЯСЫ</div>
+          <h1>Құпия ақпараттың<br><span>тұңғиығына саяхат</span></h1>
+          <p class="subtitle">Классикалық шифрларды меңгер, кілттердің рөлін түсін және криптоанализдің негізін өзің сынап көр.</p>
+          <div class="hero-actions">
+            <a class="hero-primary" href="#intro">Оқуды бастау <span>↓</span></a>
+            <a class="hero-secondary" href="#practice">Білімді тексеру</a>
+          </div>
+        </div>
+        <div class="hero-terminal" aria-label="Шифрлау мысалы">
+          <div class="terminal-bar"><span></span><span></span><span></span><b>cipher.lab</b></div>
+          <div class="terminal-body">
+            <p><span class="prompt">plaintext</span> <b>SECRET</b></p>
+            <p><span class="prompt">key</span> k = 3</p>
+            <div class="terminal-arrow">↓ transform()</div>
+            <p class="terminal-result"><span class="prompt">cipher</span> <b>VHFUHW</b></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SECTION: INTRO -->
+    <section id="intro" class="card">
+      <div class="section-head">
+        <h2>Криптография деген не?</h2>
+        <span class="pill">Теория</span>
+      </div>
+      <p>
+        <strong>Криптография</strong> — ақпаратты тек сенімді адамның оқи алатын етіп түрлендіру және тексеру ғылымы.
+      </p>
+
+      <div class="flow-diagram" aria-label="Шифрлау және дешифрлау сызбасы">
+        <div class="flow-step">
+          <span class="flow-label">1. Ашық мәтін</span>
+          <code>HELLO</code>
+          <small>Түсінікті хабарлама</small>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step flow-accent">
+          <span class="flow-label">2. Шифрлау + Кілт (k=3)</span>
+          <code>E(x) = (x + k) mod 26</code>
+          <small>Құпия ереже бойынша түрлендіру</small>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="flow-label">3. Шифрмәтін</span>
+          <code>KHOOR</code>
+          <small>Бөгде адамға түсініксіз мәтін</small>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step flow-accent">
+          <span class="flow-label">4. Дешифрлау (k=3)</span>
+          <code>HELLO</code>
+          <small>Бастапқы мәтінді қайтару</small>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <article class="mini-card"><h3>Ашық мәтін</h3><p>Бастапқы, түсінікті хабарлама.</p></article>
+        <article class="mini-card"><h3>Шифрмәтін</h3><p>Шифрлау нәтижесіндегі жабық мәтін.</p></article>
+        <article class="mini-card"><h3>Кілт</h3><p>Мәтінді өңдеуге қажетті параметр.</p></article>
+        <article class="mini-card">
+          <h3>Екі негізгі әдіс</h3>
+          <p><strong>Алмастыру</strong> — әріпті басқа әріпке ауыстыру; <strong>Орын ауыстыру</strong> — әріптердің орнын ретпен алмастыру.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 01: CAESAR -->
+    <section id="caesar" class="card">
+      <div class="section-head">
+        <h2>01 · Цезарь шифры (Ығыстыру шифры)</h2>
+        <span class="pill">Алмастыру · Кілт: сан (1–25)</span>
+      </div>
+      <p>
+        Рим қолбасшысы Юлий Цезарь (б.з.д. I ғасыр) құпия хаттарында әр әріпті әліпби бойынша тұрақты <strong>k</strong> орынға оңға жылжытқан. Мысалы, <strong>k = 3</strong> болса, <code>A → D</code>, <code>B → E</code>, ал <code>Z</code> әрпі айналып <code>C</code>-ға ауысады.
+      </p>
+      <div class="formula-box">
+        <span>Шифрлау: <code>E(x) = (x + k) mod 26</code></span>
+        <span>Дешифрлау: <code>D(x) = (x − k + 26) mod 26</code></span>
+      </div>
+
+      <div class="sandbox-grid">
+        <div class="wheel-wrap">
+          <svg id="caesar-wheel" viewBox="0 0 320 320" aria-label="Цезарь шифр дөңгелегі"></svg>
+          <small class="hint-center">Сыртқы шеңбер — бастапқы әріптер, ішкі шеңбер — ығысқан әріптер.</small>
+        </div>
+
+        <div class="controls-panel">
+          <label for="caesar-key">Кілт (ығысу): <strong id="caesar-key-val">3</strong></label>
+          <input id="caesar-key" type="range" min="1" max="25" value="3">
+
+          <div class="row-controls">
+            <label for="caesar-mode" class="sr-only">Режим</label>
+            <select id="caesar-mode">
+              <option value="1">Шифрлау (+k)</option>
+              <option value="-1">Дешифрлау (−k)</option>
+            </select>
+            <button id="caesar-swap" type="button" class="btn-secondary">Нәтижені кіріске қою</button>
+          </div>
+
+          <label for="caesar-input">Мәтін (латын әріптері A–Z)</label>
+          <textarea id="caesar-input" rows="3">SECRET MESSAGE</textarea>
+
+          <div class="output-box">
+            <small>Нәтиже:</small>
+            <output id="caesar-output"></output>
+          </div>
+
+          <div class="steps-box">
+            <small>Әріптер қалай өзгерді (алғашқы 12 әріп):</small>
+            <div id="caesar-steps" class="token-row"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="attack-box">
+        <div class="attack-head">
+          <div>
+            <h3>Криптоанализ: Неге Цезарь шифры әлсіз?</h3>
+            <p class="muted">Ағылшын әліпбиінде <strong>25 мүмкін кілт</strong> бар (k = 0 мәтінді өзгертпейді). Барлық нұсқаны Brute-Force тәсілімен тексеру оңай.</p>
+          </div>
+          <button id="caesar-bruteforce-btn" type="button">Барлық 25 кілтті тексеру</button>
+        </div>
+        <div id="caesar-bruteforce-list" class="bruteforce-grid" hidden></div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: ATBASH -->
+    <section id="atbash" class="card">
+      <div class="section-head">
+        <h2>02 · Атбаш шифры (Айна шифры)</h2>
+        <span class="pill">Алмастыру · Кілтсіз</span>
+      </div>
+      <p>
+        <strong>Атбаш</strong> — ежелгі дәуірден белгілі ең қарапайым айна шифры. Мұнда әліпби кері айналады: бірінші әріп соңғысына (<code>A ↔ Z</code>), екіншісі соңынан екіншісіне (<code>B ↔ Y</code>) ауысады. Формуласы: <code>E(x) = 25 − x</code>.
+      </p>
+      <p class="muted">
+        Ерекшелігі — <strong>өзіне-өзі кері</strong>: шифрлау мен дешифрлау алгоритмі бірдей. Бір рет қолдансаң шифрлайды, екінші рет қолдансаң қайта ашады!
+      </p>
+
+      <div id="atbash-map" class="alpha-map" aria-label="Атбаш айна сәйкестігі"></div>
+
+      <div class="two-col">
+        <div>
+          <label for="atbash-input">Бастапқы немесе шифрланған мәтін (A–Z)</label>
+          <textarea id="atbash-input" rows="3">CRYPTOGRAPHY</textarea>
+        </div>
+        <div>
+          <div class="output-box">
+            <small>Айна нәтижесі:</small>
+            <output id="atbash-output"></output>
+          </div>
+          <button id="atbash-apply-again" type="button" class="btn-secondary">Қайта қолдану (Дешифрлауды тексеру)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: VIGENERE -->
+    <section id="vigenere" class="card">
+      <div class="section-head">
+        <h2>03 · Виженер шифры (Кілт сөзді шифр)</h2>
+        <span class="pill">Көпәріпті алмастыру · Кілт: сөз</span>
+      </div>
+      <p>
+        Бір ғана ығысуды қолданатын шифрларды әріптердің кездесу жиілігі арқылы оңай бұзуға болады (мысалы, ағылшын тілінде <code>E</code> әрпі ең жиі кездеседі). XVI ғасырда <strong>Виженер шифры</strong> бұл мәселені шешті: мұнда сан емес, <strong>кілт сөз</strong> қолданылады. Кілт сөздің әр әрпі өзіне сәйкес ығысуды береді (<code>A=0, B=1, C=2 ... Z=25</code>), сондықтан бірдей әріп әртүрлі шифрланады!
+      </p>
+      <p class="history-note"><strong>Тарихи ескерту:</strong> шифрді Джованни Беллазо 1553 жылы сипаттады; «Виженер шифры» атауы кейінірек Блез де Виженерге байланысты қате бекінді.</p>
+
+      <div class="two-col">
+        <div class="controls-panel">
+          <label for="vig-input">Мәтін (A–Z)</label>
+          <input id="vig-input" type="text" value="ATTACK AT DAWN">
+
+          <div class="row-controls">
+            <div class="flex-1">
+              <label for="vig-key">Кілт сөз (тек латын әріптері)</label>
+              <input id="vig-key" type="text" value="KEY">
+            </div>
+            <div>
+              <label for="vig-mode">Режим</label>
+              <select id="vig-mode">
+                <option value="1">Шифрлау</option>
+                <option value="-1">Дешифрлау</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="output-box">
+            <small>Нәтиже:</small>
+            <output id="vig-output"></output>
+          </div>
+        </div>
+
+        <div class="vig-explain">
+          <small>Қадамдық кесте (әр әріптің өз ығысуы бар):</small>
+          <div id="vig-table-wrap" class="table-scroll"></div>
+        </div>
+      </div>
+
+      <div class="tabula-box">
+        <button id="toggle-tabula-btn" type="button" class="btn-secondary">Виженер кестесін (Tabula Recta) көрсету / жасыру</button>
+        <div id="tabula-wrap" class="table-scroll" hidden></div>
+      </div>
+    </section>
+
+    <section id="crypto-analysis" class="card">
+      <div class="section-head">
+        <h2>Криптоанализ лабораториясы</h2>
+        <span class="pill">Частотный анализ · IC · Казиски</span>
+      </div>
+
+      <div class="lab-grid">
+        <article class="lab-panel">
+          <h3>1. Частотный анализ</h3>
+          <p class="muted">Шифртекстті енгізіп, гипотетикалық сдвигті таңдаңыз. Гистограмма эталонмен салыстырылады.</p>
+          <label for="frequency-language">Тіл</label>
+          <select id="frequency-language">
+            <option value="en">English — 26</option>
+            <option value="ru">Русский — 32 без ё</option>
+            <option value="kk">Қазақша — 42</option>
+          </select>
+          <label for="frequency-input">Шифртекст / мәтін</label>
+          <textarea id="frequency-input" rows="4">WKLV LV D VHFUHW PHVVDJH</textarea>
+          <label for="frequency-shift">Сдвиг: <strong id="frequency-shift-value">3</strong></label>
+          <input id="frequency-shift" type="range" min="0" max="25" value="3">
+          <div class="output-box"><small>Дешифрланған мәтін</small><output id="frequency-output" aria-live="polite"></output></div>
+        </article>
+        <article class="lab-panel">
+          <h3>Эталон және шифртекст</h3>
+          <div class="frequency-legend"><span>● эталон</span><span>■ шифртекст</span></div>
+          <div id="frequency-chart" class="frequency-chart" aria-label="Буквалардың жиілік гистограммасы"></div>
+        </article>
+      </div>
+
+      <div class="lab-grid vigenere-crack-grid">
+        <article class="lab-panel">
+          <h3>2. Виженерді автоматты сынау</h3>
+          <label for="vigenere-ciphertext">Шифртекст</label>
+          <textarea id="vigenere-ciphertext" rows="4">LXFOPVEFRNHR KXGJXEVRS</textarea>
+          <label for="vigenere-language">Тіл</label>
+          <select id="vigenere-language"><option value="en">English</option><option value="ru">Русский</option><option value="kk">Қазақша</option></select>
+          <button id="vigenere-crack" type="button">Кілт ұзындығы мен мәтінді тап</button>
+        </article>
+        <article class="lab-panel">
+          <h3>Нәтиже</h3>
+          <div id="vigenere-crack-output" class="crack-output" aria-live="polite">Талдау басталмады.</div>
+          <div id="kasiski-output" class="muted"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="transposition" class="card">
+      <div class="section-head">
+        <h2>Қосымша лабораториялар</h2>
+        <span class="pill">Rail Fence · Аффинный · XOR</span>
+      </div>
+      <div class="lab-grid">
+        <article class="lab-panel">
+          <h3>Rail Fence (орын ауыстыру)</h3>
+          <label for="rail-input">Мәтін</label>
+          <input id="rail-input" type="text" value="WEAREDISCOVERED">
+          <label for="rail-depth">Rail саны: <strong id="rail-depth-value">3</strong></label>
+          <input id="rail-depth" type="range" min="2" max="8" value="3">
+          <div class="output-box"><small>Шифртекст</small><output id="rail-output" aria-live="polite"></output></div>
+        </article>
+        <article class="lab-panel">
+          <h3>Аффинный шифр E(x) = ax + b mod 26</h3>
+          <label for="affine-a">a (өзара жай, мысалы 5)</label>
+          <input id="affine-a" type="number" min="1" max="25" value="5">
+          <label for="affine-b">b</label>
+          <input id="affine-b" type="number" min="0" max="25" value="8">
+          <label for="affine-input">Мәтін</label>
+          <input id="affine-input" type="text" value="AFFINE">
+          <div class="output-box"><small>Шифртекст</small><output id="affine-output" aria-live="polite"></output></div>
+        </article>
+        <article class="lab-panel">
+          <h3>One-Time Pad · XOR</h3>
+          <label for="otp-text">Мәтін</label>
+          <input id="otp-text" type="text" value="HELLO">
+          <label for="otp-key">Бит кілті (1–255, үтірсіз)</label>
+          <input id="otp-key" type="text" value="7,12,4,20,9">
+          <div class="output-box"><small>XOR нәтижесі</small><output id="otp-output" aria-live="polite"></output></div>
+          <p class="muted">Кілт бір рет қолданылып, мәтін ұзындығында кездейсоқ болуы керек. Қайта қолдануға болмайды.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="missions" class="card">
+      <div class="section-head">
+        <h2>Миссиялар және профиль</h2>
+        <span id="rank-badge" class="pill">Новичок · 0 XP</span>
+      </div>
+      <div class="profile-grid">
+        <article class="lab-panel">
+          <h3>Миссия 1 · Агент хабарын ұстап ал</h3>
+          <p>Кілт <strong>3</strong> болатын Цезарь шифрын аш: <code id="mission-cipher">KHUD FRPHV DW GDZQ</code></p>
+          <label for="mission-answer">Дешифрланған мәтін</label>
+          <input id="mission-answer" type="text" placeholder="Жауабыңызды енгізіңіз">
+          <button id="mission-check" type="button">Миссияны аяқтау</button>
+          <div id="mission-result" aria-live="polite"></div>
+        </article>
+        <article class="lab-panel">
+          <h3>Жетістіктер</h3>
+          <div class="achievement-grid">
+            <div id="badge-newbie" class="achievement active"><span>◈</span><b>Новичок</b></div>
+            <div id="badge-cipher" class="achievement"><span>◆</span><b>Шифровальщик</b></div>
+            <div id="badge-analyst" class="achievement"><span>⬡</span><b>Криптоаналитик</b></div>
+          </div>
+          <p class="muted">Прогресс браузерде сақталады: <strong id="mission-streak">0</strong> күн streak.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="modern" class="card">
+      <div class="section-head">
+        <h2>Заманауи криптографияға мост</h2>
+        <span class="pill">Хэш · AES · RSA · DH</span>
+      </div>
+      <div class="lab-grid">
+        <article class="lab-panel">
+          <h3>SHA-256 лавина эффектісі</h3>
+          <label for="hash-input">Мәтін</label>
+          <input id="hash-input" type="text" value="crypto">
+          <div class="output-box"><small>SHA-256</small><output id="hash-output" aria-live="polite"></output></div>
+        </article>
+        <article class="lab-panel">
+          <h3>Негізгі ұғымдар</h3>
+          <ul>
+            <li><strong>AES</strong> — ортақ кілтпен жылдам симметриялы шифрлау.</li>
+            <li><strong>RSA</strong> — ашық және жабық кілт жұбына негізделген асимметриялы шифрлау.</li>
+            <li><strong>SHA-256</strong> — ақпараттың өзгергенін анықтайтын хэш.</li>
+            <li><strong>HTTPS</strong> — TLS арқылы байланысқа құпиялылық пен түпнұсқалық береді.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="timeline" aria-label="Криптография тарихының хронологиясы">
+        <div><b>VI б.з.д.</b><span>Скитала</span></div>
+        <div><b>I б.з.д.</b><span>Цезарь</span></div>
+        <div><b>1553</b><span>Беллазо / Виженер</span></div>
+        <div><b>1939</b><span>Энигма</span></div>
+        <div><b>1977</b><span>RSA</span></div>
+        <div><b>Болашақ</b><span>Кванттық криптография</span></div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: COMPARISON -->
+    <section id="compare" class="card">
+      <div class="section-head">
+        <h2>04 · Шифрларды салыстыру</h2>
+        <span class="pill">Қорытынды кесте</span>
+      </div>
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Шифр</th>
+              <th>Түрі</th>
+              <th>Кілті</th>
+              <th>Кілт кеңістігі</th>
+              <th>Жиілік талдауына</th>
+              <th>Қалыптасқан жыл</th>
+              <th>Күрделілік</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Цезарь</strong></td>
+              <td>Бірәріпті алмастыру</td>
+              <td>Сан (1–25)</td>
+              <td>25</td>
+              <td>Өте осал</td>
+              <td>I б.з.д.</td>
+              <td>Бастапқы</td>
+            </tr>
+            <tr>
+              <td><strong>Атбаш</strong></td>
+              <td>Айна алмастыру</td>
+              <td>Кілті жоқ</td>
+              <td>1</td>
+              <td>Өте осал</td>
+              <td>Ежелгі дәуір</td>
+              <td>Бастапқы</td>
+            </tr>
+            <tr>
+              <td><strong>Виженер</strong></td>
+              <td>Көпәріпті алмастыру</td>
+              <td>Кілт сөз</td>
+              <td>26ⁿ</td>
+              <td>Қысқа кілтке осал</td>
+              <td>1553</td>
+              <td>Орта</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 05: PRACTICE QUIZ -->
+    <section id="practice" class="card">
+      <div class="section-head">
+        <h2>05 · Білімді тексеру (Практикум)</h2>
+        <span id="quiz-score-badge" class="pill">Нәтиже: 0 / 5</span>
+      </div>
+      <p>Жоғарыдағы зертханаларды пайдаланып сұрақтарға жауап беріңіз.</p>
+
+      <div id="quiz-container" class="quiz-list"></div>
+
+      <div class="quiz-footer">
+        <button id="quiz-reset-btn" type="button" class="btn-secondary">Қайта бастау</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>КРИПТОГРАФИЯ ӘЛЕМІ · Интерактивті білім беру сайты · PWA офлайн қолдауы</small>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
